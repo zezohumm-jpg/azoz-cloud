@@ -1,10 +1,37 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>موقع خاص</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;background:linear-gradient(170deg,#22093a,#702647 75%,#c2553f);color:#fff;font:600 18px/1.7 "Segoe UI",Tahoma,sans-serif}form{width:min(24rem,100%);display:grid;gap:14px}h1{margin:0;font-size:32px}p{margin:0}#p{font:inherit;min-height:52px;border-radius:14px;border:0;padding:0 16px;width:100%;text-align:right}button{font:inherit;min-height:52px;border:0;border-radius:14px;background:#ffa552;color:#22093a;font-weight:700;cursor:pointer}button:disabled{opacity:.6}label{display:flex;gap:10px;align-items:center}input[type=checkbox]{width:22px;height:22px;accent-color:#ffa552}:focus-visible{outline:3px solid #fff;outline-offset:2px}</style></head>
-<body><form id="f"><h1>موقع خاص</h1><p>اكتب كلمة المرور عشان تدخل.</p><input id="p" type="password" autocomplete="current-password" aria-label="كلمة المرور" required><label><input type="checkbox" id="r" checked>تذكرني على هذا الجهاز</label><label><input type="checkbox" id="w">أظهر كلمة المرور</label><button id="b">دخول</button><p id="m" role="status"></p></form>
-<script>{const N=t=>t.normalize('NFKC').toLowerCase().replace(/[×✕✖]/g,'x').replace(/[\s\u200b-\u200f\u202a-\u202e\u2066-\u2069\u0640]/g,''),$=i=>document.getElementById(i),S=crypto.subtle;let D;const data=()=>D??=fetch('data.bin',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{D=null;throw'net'});
-async function open_(raw){const d=await data(),k=await S.importKey('raw',raw,'AES-GCM',false,['decrypt']),z=await S.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28)),h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();document.open();document.write(h);document.close()}
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');let sv=null;try{sv=localStorage.getItem('az-lk')}catch{}
-if(sv){$('m').textContent='أفتح موقعك…';$('b').disabled=true;open_(new Uint8Array(sv.match(/../g).map(x=>parseInt(x,16)))).catch(e=>{$('b').disabled=false;$('m').textContent=e==='net'?'ما فيه اتصال. جرب مرة ثانية.':'';if(e!=='net')try{localStorage.removeItem('az-lk')}catch{}})}
-$('w').onchange=e=>{$('p').type=e.target.checked?'text':'password'};
-$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='أتأكد…';try{const d=await data(),k=await S.importKey('raw',new TextEncoder().encode(N($('p').value)),'PBKDF2',false,['deriveBits']),b=await S.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},k,256),keep=$('r').checked;await open_(new Uint8Array(b));if(keep)try{localStorage.setItem('az-lk',hex(b))}catch{}}catch(x){$('b').disabled=false;$('m').textContent=x==='net'?'ما فيه اتصال. جرب مرة ثانية.':'كلمة المرور غير صحيحة.'}}}</script></body></html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عزوز × كلاود</title>
+<meta name="description" content="منصة عزوز للمذاكرة: مورف أنيميشن، مراحل أسئلة، مصطلحات، ومذكرة.">
+<meta name="theme-color" content="#22093a">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&family=Amiri:wght@400;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="bgimg"></div><canvas id="gl" hidden></canvas><div id="tint"></div><canvas id="fx"></canvas>
+<div id="gate" hidden></div>
+<div id="app">
+<nav id="nav" aria-label="القوائم"></nav>
+<div id="col">
+<header id="top">
+ <button id="brand" class="brand" data-go="home"><b>عزوز × كلاود</b><small id="ver"></small></button>
+ <div class="sp"></div>
+ <button id="mini" class="pill" title="المؤقت"></button>
+ <button id="xp" class="pill" title="نقاطك ومستواك"></button>
+ <button id="saved" class="pill sv" title="حالة الحفظ"></button>
+ </header>
+<main id="page"><p class="boot">أفتح موقعك…</p></main>
+</div></div>
+<button id="chatb" aria-label="المساعد الذكي"></button>
+<aside id="chat" hidden aria-label="المساعد الذكي"></aside>
+<div id="pop" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<script>window.AZ_FB={"apiKey": "AIzaSyAx9BfSVugDeHuoZ1Q_9giETO5qidrwfQw", "authDomain": "azoz-cloud.firebaseapp.com", "projectId": "azoz-cloud", "messagingSenderId": "1024420706359", "appId": "1:1024420706359:web:95d6d6466a94a53f18e7b2"}</script><script src="shapes.js"></script><script src="morph.js"></script><script src="scenes.js"></script><script src="lib2.js"></script><script src="sound.js"></script><script src="bg.js"></script><script src="store.js"></script><script src="acct.js"></script><script src="ai.js"></script><script src="files.js"></script><script src="local.js"></script><script src="sources.js"></script><script src="app.js"></script><script src="gate.js"></script><script src="pages.js"></script>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

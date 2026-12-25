@@ -1,0 +1,20 @@
+// الحفظ: على الجهاز فورًا (IndexedDB) + في حسابك (قاعدة بيانات خاصة فيك) للمزامنة بين الأجهزة
+{
+const mem=new Map();let idb=null,cloud=null,known=false,hadLocal=false;const q=new Set();let busy=false,tm,lim=255000,since=0,seenT=0,onstat=()=>{};
+const open=()=>new Promise(r=>{try{const o=indexedDB.open('azooz-claude',1);o.onupgradeneeded=()=>{o.result.createObjectStore('docs');o.result.createObjectStore('blobs')};o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch{r(null)}});
+const tx=(s,m,f)=>new Promise(r=>{if(!idb)return r(null);try{const t=idb.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>r(q?.result??null);t.onerror=t.onabort=()=>r(null)}catch{r(null)}});
+const clean=o=>JSON.parse(JSON.stringify(o));
+async function flush(){if(busy||!cloud||!known)return;busy=true;while(q.size){const id=q.values().next().value;q.delete(id);const d=mem.get(id);if(!d)continue;const s=JSON.stringify(d);if(s.length*1.6>lim*.95&&new Blob([s]).size>lim){onstat('big',id);continue}try{onstat('saving');await cloud.doc(id).set(JSON.parse(s))}catch(e){if(e.code==='unavailable'||e.code==='resource_exhausted'){q.add(id);onstat('off');busy=false;setTimeout(flush,9000);return}onstat('off');if(e.code==='revoked'||e.code==='not_granted'||e.code==='invalid_argument'){cloud=null;break}}}busy=false;if(cloud)onstat('ok')}
+window.Store={
+ async init(){idb=await open();if(idb){const ks=await tx('docs','readonly',s=>s.getAllKeys())||[],vs=await tx('docs','readonly',s=>s.getAll())||[];ks.forEach((k,i)=>mem.set(k,vs[i]))}hadLocal=mem.size>0},
+ async sync(onchange,stat){onstat=stat;if(!window.claude?.use){if(!window.Acct?.on){stat('local');return}try{cloud=await Acct.cloud();if(!cloud){stat('login');return}lim=900000;known=false;q.clear();const pull=async()=>{const L=await cloud.pull(seenT);const s2=new Set(await(known?[]:cloud.ids()));let ch=false;for(const c of L){seenT=Math.max(seenT,c.s||0);const l=mem.get(c.id);if(!l||(c.v.t||0)>(l.t||0)||!hadLocal&&!known){mem.set(c.id,c.v);tx('docs','readwrite',o=>o.put(c.v,c.id));ch=true}else if((l.t||0)>(c.v.t||0))q.add(c.id)}if(!known)for(const k of mem.keys())if(!s2.has(k))q.add(k);known=true;since=Date.now();if(ch)onchange()};await pull();stat('ok');flush();if(!this.vis){this.vis=1;document.addEventListener('visibilitychange',()=>{if(cloud&&known){if(document.hidden)flush();else if(Date.now()-since>20000)pull().then(flush).catch(()=>{})}});addEventListener('online',()=>flush())}}catch(e){console.warn('acct',e?.code||e);cloud=null;stat('off')}return}try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=user&&await user.id();if(!db||!id){stat('local');return}cloud=db.collection('data/users/'+id);const sn=await cloud.get();if(sn.metadata.fromCache){await new Promise(r=>{const t=setTimeout(r,12000);const un=cloud.onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(t);un();apply(s);r()}},()=>r())});if(!known){stat('off');cloud=null;return}}else apply(sn);
+   function apply(s){const seen=new Set();let ch=false;for(const d of s.docs){seen.add(d.id);const c=clean(d.data()),l=mem.get(d.id);if(!l||(c.t||0)>(l.t||0)||!hadLocal){mem.set(d.id,c);tx('docs','readwrite',o=>o.put(c,d.id));ch=true}else if((l.t||0)>(c.t||0))q.add(d.id)}for(const k of mem.keys())if(!seen.has(k))q.add(k);known=true;if(ch)onchange()}
+   stat('ok');flush()}catch(e){console.warn('sync',e?.code||e);cloud=null;stat('off')}},
+ async wipe(){mem.clear();q.clear();hadLocal=false;known=false;seenT=0;cloud=null;await tx('docs','readwrite',s=>s.clear());await tx('blobs','readwrite',s=>s.clear())},flush,pending:()=>q.size,
+ get:id=>{const d=mem.get(id);return d&&!d.del?d:null},
+ all:p=>[...mem.entries()].filter(([k,d])=>k.startsWith(p)&&!d.del).map(e=>e[1]),
+ put(id,o){o.id=id;o.t=Date.now();mem.set(id,o);const c=clean(o);tx('docs','readwrite',s=>s.put(c,id));q.add(id);clearTimeout(tm);tm=setTimeout(flush,1200)},
+ del(id){this.put(id,{del:1})},
+ blob:{get:k=>tx('blobs','readonly',s=>s.get(k)),put:(k,b)=>tx('blobs','readwrite',s=>s.put(b,k)),del:k=>tx('blobs','readwrite',s=>s.delete(k))}
+};
+}
