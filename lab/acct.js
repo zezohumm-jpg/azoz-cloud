@@ -1,0 +1,27 @@
+// الدخول بقوقل أو الإيميل وحفظ التقدم (Firebase). يشتغل فقط إذا انضافت الإعدادات window.AZ_FB
+{
+const V='11.10.0',C=window.AZ_FB||null;let app=null,user=null,fresh='';
+const load=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>j({code:'net'});document.head.append(s)});
+const ready=C?(async()=>{const B=`https://www.gstatic.com/firebasejs/${V}/`;if(!window.firebase?.auth){await load(B+'firebase-app-compat.js');await Promise.all([load(B+'firebase-auth-compat.js'),load(B+'firebase-firestore-compat.js')])}app=firebase.apps.length?firebase.app():firebase.initializeApp(C);await firebase.auth().setPersistence('local').catch(()=>{});user=await new Promise(r=>{const un=firebase.auth().onAuthStateChanged(u=>{un();r(u)},()=>r(null))});return user})().catch(e=>{console.warn('fb',e?.code||e);Acct.net=false;return null}):Promise.resolve(null);
+async function own(){let p='';try{p=localStorage.getItem('az-uid')||''}catch{}if(p&&p!==user.uid){await Store.wipe();try{['az-gk','az-gm','az-timer'].forEach(k=>localStorage.removeItem(k))}catch{}}try{localStorage.setItem('az-uid',user.uid)}catch{}}
+const ERR={'auth/popup-closed-by-user':'انقفلت نافذة الدخول قبل ما تكمل.','auth/cancelled-popup-request':'انقفلت نافذة الدخول قبل ما تكمل.','auth/popup-blocked':'المتصفح منع نافذة الدخول. اسمح بالنوافذ وجرب، أو ادخل بالإيميل.','auth/operation-not-supported-in-this-environment':'هذا المتصفح ما يدعم الدخول بقوقل. افتح الموقع في Safari أو Chrome، أو ادخل بالإيميل.','auth/network-request-failed':'ما فيه اتصال. جرب مرة ثانية.','auth/invalid-credential':'الإيميل أو كلمة المرور غير صحيحة.','auth/invalid-login-credentials':'الإيميل أو كلمة المرور غير صحيحة.','auth/user-not-found':'الإيميل أو كلمة المرور غير صحيحة.','auth/wrong-password':'الإيميل أو كلمة المرور غير صحيحة.','auth/email-already-in-use':'هذا الإيميل مسجل من قبل. ادخل فيه، أو ادخل بحساب قوقل.','auth/weak-password':'كلمة المرور ضعيفة. خلها 8 خانات أو أكثر.','auth/password-does-not-meet-requirements':'كلمة المرور ضعيفة. خلها أطول وفيها حروف وأرقام.','auth/invalid-email':'الإيميل مكتوب غلط.','auth/missing-email':'اكتب إيميلك أول.','auth/too-many-requests':'محاولات كثيرة. انتظر شوي وجرب، أو غيّر كلمة المرور.','auth/user-disabled':'هذا الحساب موقوف.'};
+const need=async()=>{if(!app)await ready;if(!app)throw{ar:'ما قدرت أوصل لخدمة الحساب. تأكد من الإنترنت وحدّث الصفحة.'};const a=firebase.auth();a.languageCode='ar';return a};
+const tryA=async f=>{const a=await need();try{return await f(a)}catch(e){console.warn('auth',e?.code||e);throw{ar:ERR[e?.code]||'ما تم الدخول. جرب مرة ثانية.'}}};
+const GAP=30*6e4;
+window.Acct={on:!!C,net:true,ready,own,get user(){return user},
+ // السيرفر هو اللي يقرر مين المدير، وما فيه أي بيانات عنه في الكود
+ isAdmin:async()=>{if(!user)return false;try{await firebase.firestore().collection('admin').doc('me').get({source:'server'});return true}catch{return false}},
+ async cloud(){await ready;if(!user)return null;await own();const c=firebase.firestore().collection('users').doc(user.uid).collection('docs'),val=d=>{const x=d.data();return{id:d.id,v:JSON.parse(x.j),s:x.s?.toMillis?.()||0}};return{
+  pull:async since=>{const q=since?c.where('s','>',firebase.firestore.Timestamp.fromMillis(since)):c;return(await q.get({source:'server'})).docs.map(val)},ids:async()=>(await c.get()).docs.map(d=>d.id),
+  doc:id=>({set:d=>c.doc(id).set({j:JSON.stringify(d),t:d.t||0,s:firebase.firestore.FieldValue.serverTimestamp()})})}},
+ login:()=>tryA(async a=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return user=(await a.signInWithPopup(p)).user}),
+ signIn:(m,p)=>tryA(async a=>user=(await a.signInWithEmailAndPassword(m,p)).user),
+ signUp:(n,m,p)=>tryA(async a=>{const u=(await a.createUserWithEmailAndPassword(m,p)).user;fresh=n;await u.updateProfile({displayName:n}).catch(()=>{});u.sendEmailVerification().catch(()=>{});return user=u}),
+ reset:m=>tryA(async a=>{try{await a.sendPasswordResetEmail(m)}catch(e){if(e.code!=='auth/user-not-found')throw e}}),
+ // تسجيل الزيارة: الاسم والإيميل ومرات الدخول فقط. تنحسب زيارة جديدة إذا مر نص ساعة
+ async visit(){if(!user)return;const u=user;try{let l=0;try{const v=(localStorage.getItem('az-visit')||'').split('|');if(v[0]===u.uid)l=+v[1]||0}catch{}if(Date.now()-l<GAP)return;const c=(await u.getIdTokenResult(true)).claims,r=firebase.firestore().collection('people').doc(u.uid),s=await r.get({source:'server'}),o=s.exists?s.data():null,now=firebase.firestore.FieldValue.serverTimestamp();
+  if(!o||Date.now()-(o.last?.toMillis?.()||0)>=GAP)await r.set({name:String(u.displayName||fresh||o?.name||'').slice(0,80),email:c.email,ver:!!c.email_verified,prov:c.firebase.sign_in_provider,first:o?o.first:now,last:now,visits:(o?.visits||0)+1});
+  try{localStorage.setItem('az-visit',u.uid+'|'+Date.now())}catch{}}catch(e){console.warn('visit',e?.code||e)}},
+ async people(){const ms=x=>x?.toMillis?.()||0;return(await firebase.firestore().collection('people').orderBy('last','desc').limit(2000).get({source:'server'})).docs.map(d=>{const x=d.data();return{...x,id:d.id,first:ms(x.first),last:ms(x.last)}})},
+ async logout(){await Store.flush();if(Store.pending())throw{ar:'فيه تغييرات ما انحفظت في حسابك للحين. تأكد من الإنترنت وجرب.'};await firebase.auth().signOut();user=null;await Store.wipe();try{['az-uid','az-lk','az-visit','az-gk','az-gm','az-timer'].forEach(k=>localStorage.removeItem(k))}catch{}location.reload()}};
+}
