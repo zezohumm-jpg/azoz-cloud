@@ -51,5 +51,5 @@ async function open(q,say,signal,pick){const ar=isAr(q),m=pick?null:/(?:الفر
 /* الكتاب */
 function pages(q,P,name){const S=P.flatMap(p=>sent(p.text||'').map(x=>({x,page:p.n})));let R=rank(q,S,4);const K=keys(q);R=R.filter(r=>r.hit>=Math.min(2,K.length)||K.length&&r.hit/K.length>=.5);if(!R.length)return null;const b=R[0];for(const k of[b.i-1,b.i+1]){const nx=S[k];if(R.length<3&&nx&&nx.page===b.page&&!R.some(r=>r.i===k)&&K.some(c=>words(nx.x).map(stem).includes(c)))R.push({...nx,i:k})}R=[b,...R.slice(1).sort((a,c)=>a.i-c.i)];return{raw:scene(q,R,[{t:`${name}، صفحة ${[...new Set(R.map(r=>r.page))].sort((a,c)=>a-c).join('، ')}`}]),text:[...new Set(R.map(r=>r.page))].flatMap(n=>P.filter(p=>p.n===n)).map(p=>`[${p.n}] ${p.text}`).join('\n').slice(0,9000),v:b.v}}
 function book(q,id){const L=mats().filter(m=>(!id||m.id===id)&&m.parts);return L.map(m=>pages(q,matText(m),m.title)).filter(Boolean).sort((a,b)=>b.v-a.v)[0]||null}
-window.Sources={open,book,pages,rank,keys,books:()=>mats().filter(m=>m.parts)};
+window.Sources={_:{nz,isAr,QW,lite,stem,words,sent,rank,best,full,wiki,link,PR},open,book,pages,rank,keys,books:()=>mats().filter(m=>m.parts)};
 }
