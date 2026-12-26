@@ -49,7 +49,7 @@ RULES
 - 2 to 9 objects per step. Never overlap objects unless one is truly inside the other. Keep x 90-910, y 70-470; labels sit under icons, leave 40px. Text on dark bgs is light, on light bgs (paper sky lab room light desert street field) is dark.
 - Labels: 1-3 words. "info" = one sentence shown when the student taps the object; give it to 1-3 key objects.
 - Be factually and scientifically correct. If the question is ambiguous or false, say so in the narration.
-- Write say, labels, title, answer, check in the SAME language as the question. For Arabic use clear simple Arabic a Saudi student would like. Formulas stay in standard notation. No emojis.`;
+- ${window.Lang?.rule||''} This applies to say, title, info and check; labels on the drawing use the English term when it is a technical term of an English-taught subject. Keep the answer and quoted options in their original language. Formulas stay in standard notation. No emojis.`;
 window.AI={ready:p,get ok(){return!!s&&!denied||!!key},get kind(){return s&&!denied?'claude':key?'gemini':''},get images(){return s&&!denied?lim?.images:key?{maxCount:4}:undefined},get tools(){return s&&!denied?lim?.tools:key?{maxCount:16}:undefined},
  async setKey(k){const old=key;key=k.trim();models=null;if(!key){try{localStorage.removeItem('az-gk');localStorage.removeItem('az-gm')}catch{}return}try{await listM();await gem('Reply with: ok',{modelTier:'quick'})}catch(e){if(e.code!=='rate_limited'){key=old;throw{code:e.code,ar:MSG[e.code]||'ما قدرت أتأكد من المفتاح. جرب مرة ثانية.'}}}try{localStorage.setItem('az-gk',key)}catch{}},
  ask:(i,o={})=>wrap(i,o),json:(i,o={})=>wrap(i,o,true),
