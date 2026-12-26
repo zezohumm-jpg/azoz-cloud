@@ -19,7 +19,7 @@ const Ar={isRev,rev,fix:t=>isRev(String(t))?rev(t):String(t),
  // يصلح صفحات الملف كلها مع بعض، ويشيل السطر المكرر في كل صفحة (إعلان أو رقم جوال)
  pages(P){const all=P.map(p=>p.text||'').join('\n'),r=isRev(all),cnt={};if(P.length>=5)for(const p of P)for(const l of new Set((p.text||'').split('\n').map(x=>x.trim()).filter(Boolean)))cnt[l]=(cnt[l]||0)+1;const junk=new Set(Object.keys(cnt).filter(l=>cnt[l]>=Math.max(4,P.length*.4)&&!/^o?\s*(true|false|صح|خطأ|خطا)$/i.test(l)));for(const p of P){if(!p.text)continue;let t=junk.size?p.text.split('\n').filter(l=>!junk.has(l.trim())).join('\n'):p.text;p.text=tidy(r?rev(t):t)}return P},verse};
 window.Ar=Ar;
-const rd=Files.read;Files.read=async(...a)=>Ar.pages(await rd(...a));
+const rd=Files.read;Files.read=async(...a)=>{const r=await rd(...a),o=Ar.pages(r);if(r.figs)o.figs=r.figs;return o};
 
 /* ---------- ملفات التجميع: نقطة للسؤال ودائرة لكل خيار ---------- */
 const TF={true:'صح',false:'خطأ','خطا':'خطأ','صح':'صح','خطأ':'خطأ','صحيح':'صح'};

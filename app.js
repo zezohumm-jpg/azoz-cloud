@@ -1,5 +1,5 @@
 // النواة: الحالة، الثيم، المؤقت، المصوّر، المساعد
-const VER='4.7';
+const VER='4.8';
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -96,10 +96,10 @@ class Player{
  // صوت الشرح. مع صوت قوقل: تسجيل واحد متصل والمشاهد تمشي عليه، فما ينقطع الكلام
  mute(){this.voice=false;this.vk=0;this.wait=null;$('.pv',this.el).setAttribute('aria-pressed',false);$('.pv',this.el).classList.remove('ld');this.drop();tts?.stop?.()}
  drop(){if(this.au){this.au.pause();URL.revokeObjectURL(this.au.src);this.au=null}}
- async talk(dev){const m=this.m,sc=m.sc,b=$('.pv',this.el);if(!sc)return;const L=sc.steps.map(s=>s.say),md=window.claude?'dev':Voice.mode(L.join(' '));if(!md){toast('هذا المتصفح ما فيه صوت.');return}if((md==='none'||md==='dev')&&!window.claude&&!dev&&!core.set.dv){Voice.ask(()=>this.talk(1));return}
+ async talk(dev){const m=this.m,sc=m.sc,b=$('.pv',this.el);if(!sc)return;if(sc.alt){this.load(sc.alt,false);sc.alt.solo=false;return this.talk(dev)}const L=sc.steps.map(s=>s.say),md=window.claude?'dev':Voice.mode(L.join(' '));if(!md){toast('هذا المتصفح ما فيه صوت.');return}if(md==='none'&&!window.claude){toast('هذا المتصفح ما فيه صوت عربي.',4000);return}
   this.voice=true;b.setAttribute('aria-pressed',true);if(md!=='gem'){if(!m.playing)m.play();this.speak(L[m.step()]);return}if(sc.solo){this.speak(L.at(-1));return}
   const k=this.vk=Date.now(),was=m.playing;if(was)m.toggle();b.classList.add('ld');const cap=$('.cap',this.el),old=cap.textContent;cap.textContent='أجهز الصوت الطبيعي…';let r;try{r=await Voice.scene(L)}catch(e){console.warn('voice',e)}if(this.vk!==k||m.sc!==sc||m.dead)return;b.classList.remove('ld');cap.textContent=old;
-  if(!r){const n=Voice.mode(L.join(' '));if(n==='nat'||core.set.dv){m.play();this.speak(L[m.step()])}else{this.mute();toast('خلص حد الصوت الطبيعي المجاني لليوم. كمّل بالقراءة، ويرجع بكرة.',5000);m.play()}return}
+  if(!r){const n=Voice.mode(L.join(' '));if(n==='nat'||n==='dev'){m.play();this.speak(L[m.step()])}else{this.mute();toast('خلص حد الصوت الطبيعي المجاني لليوم. كمّل بالقراءة، ويرجع بكرة.',5000);m.play()}return}
   m.tm=L.map((_,i)=>({t0:r.at[i],tr:Math.min(m.tm[i].tr,(r.at[i+1]-r.at[i])*.55),end:r.at[i+1]}));m.dur=r.dur;this.drop();const A=this.au=new Audio(r.url);A.preload='auto';m.seek(0);m.play()}
  // صوت الجهاز: المشهد الجديد ينتظر لين تخلص الجملة
  line(t){const m=this.m;if(this.sp&&!window.claude){const w=this.wait={},go=()=>{if(this.wait===w&&this.voice&&!m.dead){this.wait=null;m.play();this.speak(t)}};m.toggle();this.sp.then(go,go)}else this.speak(t)}

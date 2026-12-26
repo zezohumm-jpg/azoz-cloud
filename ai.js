@@ -33,7 +33,7 @@ OBJ is one of:
  equation row (auto laid out, left to right) {"id","eq":[[token,id,color,[fromIds]],...],"x":500,"y","s"}; use ^2 _2 for super/subscripts and "frac:a/b" for a stacked fraction token
  graph {"id","plot":"x^2-4" or ["f","g"],"xr":[min,max],"yr":[min,max],"w","h","x","y","marks":[{"x","y","label"}],"area":[a,b],"tangent":x,"xl","yl"} (functions of x; sin cos tan sqrt abs exp ln log)
  bars {"id","bars":[{"l","v","color"}],"x","y","w","h"}
- custom drawing for ANYTHING not in the icon list {"id","parts":[["M10 10L90 10L50 90z","#e0453f"],...],"x","y","s"}: SVG paths in a 0-100 box, absolute commands, 3-12 filled parts, recognisable and nicely coloured
+ custom drawing for ANYTHING not in the icon list {"id","parts":[["M10 10L90 10L50 90z","#e0453f"],...],"x","y","s"}: SVG paths in a 0-100 box, absolute commands, 10-24 filled parts, recognisable and nicely coloured, with inner structures, a darker shade side and lighter highlights so it looks alive and teaches the real structure
 fx: ${MorphKit.FX.join('|')}
 ICONS: ${Object.keys(SHAPES).join(',')}
 
@@ -47,6 +47,7 @@ RULES
 - 4 to 7 steps: set the scene, build the idea step by step showing WHY, reach the answer, then one closing step that states it. For calculations show every algebra step with "eq" and keep token ids stable; compute carefully and verify the result by substitution. For a multiple-choice question show why the right choice is right, and briefly why a tempting wrong one is wrong.
 - For stories (e.g. "Mohammed went to the shop") act the story out with people and places.
 - 2 to 9 objects per step. Never overlap objects unless one is truly inside the other. Keep x 90-910, y 70-470; labels sit under icons, leave 40px. Text on dark bgs is light, on light bgs (paper sky lab room light desert street field) is dark.
+- Show the real structure in depth: when the idea has a mechanism, zoom into it in one step (bigger object, its inner parts as separate labelled objects) and use flow links or fx for what is moving.
 - Labels: 1-3 words. "info" = one sentence shown when the student taps the object; give it to 1-3 key objects.
 - Be factually and scientifically correct. If the question is ambiguous or false, say so in the narration.
 - ${window.Lang?.rule||''} This applies to say, title, info and check; labels on the drawing use the English term when it is a technical term of an English-taught subject. Keep the answer and quoted options in their original language. Formulas stay in standard notation. No emojis.`;
