@@ -140,3 +140,4 @@ dialog.wide{width:min(62rem,96vw);max-height:94dvh;height:94dvh;padding:1rem;ove
 @media(max-width:700px){dialog.wide{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:.7rem}.vb .seg{max-width:none;flex-basis:100%}.vt{padding:.8rem}}
 
 #ms{position:relative}
+#upd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;padding:.6rem 1.1rem;background:#ffd045;color:#1a1330;font-weight:600;animation:in .25s both;flex:none}#upd b{display:block}#upd span{font-weight:500;font-size:.92rem}#upd .btn{background:#1a133020;color:#1a1330}#upd .btn.pri{background:#1a1330;color:#fff}
