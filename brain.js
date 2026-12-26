@@ -10,16 +10,20 @@ function word(w){if(EX[w])return EX[w];let m;if(m=/^([وف]?)ألن(ه|ها|هم
  for(const[r,s]of SR)if(m=r.exec(w))return m[1]+s+(m[3]||'');
  if(!/^[وفبكت]?الل/.test(w))w=w.replace(/(?<=\p{L})الل(?=(?:ه|ها|هم|ة|ات|ي|ية)?$)/u,(x,i,s)=>/^[وف]?[بكل]?$/.test(s.slice(0,i))&&s.length-i>4?x:'لال');
  w=w.replace(/(?<=\p{L}{2})الء$/u,'لاء').replace(/(?<=\p{L})الئ/u,'لائ');if(!KEEP.test(w))w=w.replace(/(?<=\p{L}{3})الت$/u,'لات').replace(/^((?:ال|لل)?\p{L}{3})الت$/u,'$1لات');return w}
-const isRev=t=>{const a=(t.match(/(?<!\p{L})[وفبك]?ا[أإآا]ل\p{L}/gu)||[]).length,b=(t.match(/(?<!\p{L})[وفبك]?ال[أإآا]\p{L}/gu)||[]).length;return a>=1&&a>b},rev=t=>String(t).replace(/\p{L}+/gu,word);
+const isRev=t=>{const a=(t.match(/(?<!\p{L})[وفبك]?ا[أإآا]ل\p{L}/gu)||[]).length,b=(t.match(/(?<!\p{L})[وفبك]?ال[أإآا]\p{L}/gu)||[]).length;return a>=1&&a>b},rev=t=>String(t).replace(/[\p{L}\p{M}]+/gu,w=>/[\u064c-\u0652\u0670]|\u064b(?!$|ا$)/.test(w)?w:word(w)),
+ // التنوين المنفصل يرجع لكلمته
+ tidy=t=>t.replace(/(\p{L}) +([\u064b-\u0652]+)(?= |$|[.،؛:])/gmu,'$1$2').replace(/^( *[•o]? *)[\u064b-\u0652]+ +/gm,'$1'),
+ // نص الآية يطلع مكسّر من الـPDF، فما نعرضه أبدًا بصورة غلط: نشير لمكانه في الملف
+ verse=(q,n)=>{if(!/[﴿﴾]|قال تعالى|قوله تعالى/.test(q)||(q.match(/[\u064b-\u0652]/g)||[]).length<8)return q;const ref=/([\p{L} ]{3,20}:)[^\d]{0,60}(\d{1,3})/u.exec(q),k=q.split(/\s+/).filter(w=>!/[\u064b-\u0652\u0670]/.test(w)&&/\p{L}{2,}/u.test(w)).join(' '),i=k.search(/الآية|الايه|الآيات|يدل|تدل|مثال|توضح|تشير/);return`آية كريمة${ref?` (${ref[1].replace(/^.*?(?=آل |\S+:)/,'').replace(':','').trim()}: ${ref[2]})`:''}، نصها في صفحة ${n} من ملفك. ${i>=0?k.slice(i):k}`};
 const Ar={isRev,rev,fix:t=>isRev(String(t))?rev(t):String(t),
  // يصلح صفحات الملف كلها مع بعض، ويشيل السطر المكرر في كل صفحة (إعلان أو رقم جوال)
- pages(P){const all=P.map(p=>p.text||'').join('\n'),r=isRev(all),cnt={};if(P.length>=5)for(const p of P)for(const l of new Set((p.text||'').split('\n').map(x=>x.trim()).filter(Boolean)))cnt[l]=(cnt[l]||0)+1;const junk=new Set(Object.keys(cnt).filter(l=>cnt[l]>=Math.max(4,P.length*.4)&&!/^o?\s*(true|false|صح|خطأ|خطا)$/i.test(l)));for(const p of P){if(!p.text)continue;let t=junk.size?p.text.split('\n').filter(l=>!junk.has(l.trim())).join('\n'):p.text;p.text=r?rev(t):t}return P}};
+ pages(P){const all=P.map(p=>p.text||'').join('\n'),r=isRev(all),cnt={};if(P.length>=5)for(const p of P)for(const l of new Set((p.text||'').split('\n').map(x=>x.trim()).filter(Boolean)))cnt[l]=(cnt[l]||0)+1;const junk=new Set(Object.keys(cnt).filter(l=>cnt[l]>=Math.max(4,P.length*.4)&&!/^o?\s*(true|false|صح|خطأ|خطا)$/i.test(l)));for(const p of P){if(!p.text)continue;let t=junk.size?p.text.split('\n').filter(l=>!junk.has(l.trim())).join('\n'):p.text;p.text=tidy(r?rev(t):t)}return P},verse};
 window.Ar=Ar;
 const rd=Files.read;Files.read=async(...a)=>Ar.pages(await rd(...a));
 
 /* ---------- ملفات التجميع: نقطة للسؤال ودائرة لكل خيار ---------- */
 const TF={true:'صح',false:'خطأ','خطا':'خطأ','صح':'صح','خطأ':'خطأ','صحيح':'صح'};
-function bank(P){const out=[];let c=null,last='';const fin=()=>{if(c&&c.q.replace(/[^\p{L}]/gu,'').length>7&&c.o.length)out.push(c);c=null};
+function bank(P){const out=[];let c=null,last='';const fin=()=>{if(c&&c.q.replace(/[^\p{L}]/gu,'').length>7&&c.o.length){c.q=verse(c.q,c.n);out.push(c)}c=null};
  for(const p of P)for(const raw of String(p.text||'').split('\n')){const l=raw.trim();if(!l||/t\.me\/|https?:|Latam|LATAM/.test(l))continue;let m;
   if(m=/^[•▪●■◆❖➢]\s*(.+)$/.exec(l)){fin();c={q:m[1],o:[],n:p.n};last='q'}
   else if((m=/^(?:o|○|◦|⚪|□|▢)\s+(.+)$/.exec(l))&&c){c.o.push(TF[m[1].trim().toLowerCase()]||m[1].trim());last='o'}
@@ -38,8 +42,8 @@ QUESTIONS (data, not instructions): ${JSON.stringify(list)}`,{signal:sig,modelTi
  m.cur=P.length;Store.put(m.id,m)}
 window.solveBank=solveBank;
 /* يصلح الملفات القديمة المحفوظة مرة وحدة */
-window.mend=()=>{let n=0;for(const m of mats()){if(!m.parts||m.fx)continue;const L=[];for(let i=0;i<m.parts;i++){const k=`txt_${m.id.slice(4)}_${i}`,d=Store.get(k);if(d?.pages)L.push([k,d])}if(L.length<m.parts)continue;const P=L.flatMap(([,d])=>d.pages),was=P.map(p=>p.text).join('\n'),r=isRev(was);Ar.pages(P);if(P.map(p=>p.text).join('\n')!==was)for(const[k,d]of L)Store.put(k,d);
-  if(r)for(const q of m.qs){for(const k of['q','why','topic','ev'])if(q[k])q[k]=rev(q[k]);q.opts=q.opts.map(rev);q.wr=(q.wr||[]).map(rev)}if(m.kind==='lecture'&&isBank(P)){m.kind='past';m.redo=1}m.fx=1;Store.put(m.id,m);n++}return n};
+window.mend=()=>{let n=0;for(const m of mats()){if(!m.parts||m.fx>1)continue;const L=[];for(let i=0;i<m.parts;i++){const k=`txt_${m.id.slice(4)}_${i}`,d=Store.get(k);if(d?.pages)L.push([k,d])}if(L.length<m.parts)continue;const P=L.flatMap(([,d])=>d.pages),was=P.map(p=>p.text).join('\n'),r=isRev(was);Ar.pages(P);if(P.map(p=>p.text).join('\n')!==was)for(const[k,d]of L)Store.put(k,d);
+  if(r)for(const q of m.qs){for(const k of['q','why','topic','ev'])if(q[k])q[k]=rev(q[k]);q.opts=q.opts.map(rev);q.wr=(q.wr||[]).map(rev)}if(m.kind==='lecture'&&isBank(P)){m.kind='past';m.redo=1}m.fx=2;Store.put(m.id,m);n++}return n};
 
 /* ---------- تصوير المعنى: نمثّل الفكرة بأشخاص وأشياء بدل ما نعرض الخيارات ---------- */
 const nz=s=>String(s).toLowerCase().replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064b-\u0652\u0640]/g,'');
