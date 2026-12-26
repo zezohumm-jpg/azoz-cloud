@@ -24,7 +24,7 @@ function heal(t){return String(t).split('\n').map(l=>{if(!broken(l)&&!AF.test(l)
  for(const g of O){const x=g[0];if(g.length===1&&x.k==='R'){const c=[...x.s.replace(/[\u064b-\u0652]/g,'')].filter(c=>AR.test(c)),v=plain(x.s),q=c.at(-1);if(x.m){if(G.length&&/\u064b/.test(v))G[G.length-1]+=v;continue}const forms=q?q.normalize('NFKD')===q?'b':(q.charCodeAt(0)):'b';G.push(v);
    // حرف يتصل بما بعده وجا بشكل «آخر الكلمة» أو «منفصل» = نهاية كلمة أكيدة
    const conn=/[ھطظ]/.test(q||'')||typeof forms==='number'&&joinNext(q);if(/[ةى،؛.]$/.test(v)||!conn&&!NC.test(v.replace(/\u064b/g,'').replace(/لا$/,'ا')))end()}
-  else{end();const s=g.map(i=>i.s).join(' '),y=x.k==='N'?flipN(s):s;out+=(out&&!/^[)\]»،؛:.]/.test(y)&&!/[(\[«]$/.test(out)?' ':'')+y}}end();return neat(out)}).join('\n')}
+  else{end();const s=g.map(i=>i.s).join(' '),y=x.k==='N'?flipN(s):s;out+=(out&&!/^[)\]»،؛:.]/.test(y)&&!/[(\[«]$/.test(out)?' ':'')+y}}end();return neat(out).replace(/(^|\s)([وف]?لا)(?=ت(?!ين)\p{L}{3})/gu,'$1$2 ')}).join('\n')}
 // شكل أول الكلمة أو وسطها يعني إن فيه حرف بعده
 function joinNext(c){const n=c.charCodeAt(0);if(n>=0xfe89&&n<=0xfef4){const b=c.normalize('NFKC');if(/[ادذرزوأإآؤةى]/.test(b))return false;let s=n;while(s>0xfe70&&String.fromCharCode(s-1).normalize('NFKC')===b)s--;return n-s>=2}if(n>=0xfb50&&n<=0xfbff){let s=n;const b=c.normalize('NFKC');while(String.fromCharCode(s-1).normalize('NFKC')===b)s--;return n-s>=2}return false}
 
