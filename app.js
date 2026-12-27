@@ -1,5 +1,5 @@
 // النواة: الحالة، الثيم، المؤقت، المصوّر، المساعد
-const VER='5.2';
+const VER='5.3';
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -13,6 +13,9 @@ function icon(n,c='#f3b93c',c2='#7a5bd0'){const h=(x,k)=>{const p=x.match(/\w\w/
 const I={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',prev:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg>',next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg>',full:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',re:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12a7 7 0 1 0 2.500-5.400M5 3v5h5"/></svg>',voice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/></svg>',x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3.500L9 5h6l1.500 3H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.600"/></svg>',mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
 /* ---------- الثيمات ---------- */
 const TH={basic:{ar:'أساسي',main:'#050f33',side:'#1a1f5e',acc:'#56dcd2'},ocean:{ar:'محيط',main:'#04183b',side:'#15467a',acc:'#f1ebdd'},forest:{ar:'غابة الشلال',main:'#08221d',side:'#1c3a2c',acc:'#b9e59a'},desert:{ar:'ليل العلا',main:'#1a1633',side:'#4b2a20',acc:'#ffb866'},moon:{ar:'غابة القمر',main:'#07291c',side:'#4f3019',acc:'#c3dc78'},lavender:{ar:'لافندر',main:'#5f469b',side:'#6a4ea3',acc:'#f3e6ff'},sunset:{ar:'غروب',main:'#22093a',side:'#702647',acc:'#ffa552'}};
+// ثيمات خاصة بحساب صاحبها: صورتها محفوظة في حسابه هو بس، ولا هي موجودة في ملفات الموقع
+const myTH=()=>{for(const k in TH)if(TH[k].my&&!Store.get(k))delete TH[k];for(const d of Store.all('thm_'))TH[d.id]={ar:d.ar,main:d.main,side:d.side,acc:d.acc,fx:d.fx,my:1}},myU=new Map,myURL=k=>{const d=Store.get(k);if(!d)return null;const c=myU.get(k);if(c&&c.t===d.t)return c.u;if(c)URL.revokeObjectURL(c.u);const u=URL.createObjectURL(new Blob([Uint8Array.from(atob(d.d),x=>x.charCodeAt(0))],{type:d.ty||'image/webp'}));myU.set(k,{t:d.t,u});return u};
+const THG=[['draw','لوحات مرسومة',['basic','ocean','moon','lavender','sunset']],['real','واقعية',['forest','desert']],['mine','خاصة فيك',null]],thO=new Set;
 const TEX={desert:'linear-gradient(180deg,#8a4a2a44,#24121a55)',moon:'repeating-linear-gradient(91deg,#0000 0 9px,#1c0d0418 9px 11px,#0000 11px 23px,#ffc98a0d 23px 25px),linear-gradient(178deg,#7a4b2655,#2b170b55)',ocean:'linear-gradient(180deg,#2f6da844,#06224a55)',lavender:'linear-gradient(180deg,#a68bdc33,#4d388533)',sunset:'linear-gradient(180deg,#d9563a44,#3a0f4555)',basic:'linear-gradient(120deg,#0f6f7a44,#0000 45%,#5b3bb044)'};
 const TEX2={forest:'linear-gradient(180deg,#1f5a3855,#02140c55)',moon:'linear-gradient(180deg,#1f5a3855,#02140c55)',ocean:'linear-gradient(180deg,#0a366755,#010c2255)'};
 const DEF=()=>({theme:'sunset',main:'',side:'',acc:'',bg:'',scale:18,op:84,dim:14,rad:20,font:'Alexandria',click:'auto',cv:.5,mv:.7,motion:true,css:'',en:true,hist:[]});
@@ -24,13 +27,13 @@ const inkOn=h=>lum(h)>.24?'#1a1330':'#ffffff';
 let bgURL='';
 // متصفحات قديمة (بعض أجهزة هواوي) ما تعرف color-mix
 const MIX=!!window.CSS?.supports?.('color','color-mix(in srgb,red,blue)'),rgba=(h,o)=>`rgba(${h.slice(1).match(/\w\w/g).map(x=>parseInt(x,16)).join()},${o/100})`;if(!MIX)document.documentElement.classList.add('nomix');
-async function applyTheme(){const s=core.set,t=TH[s.theme]||TH.sunset,r=document.documentElement.style,c={main:hexOk(s.main)?s.main:t.main,side:hexOk(s.side)?s.side:t.side,acc:hexOk(s.acc)?s.acc:t.acc};
+async function applyTheme(){myTH();const s=core.set,t=TH[s.theme]||TH.sunset,r=document.documentElement.style,c={main:hexOk(s.main)?s.main:t.main,side:hexOk(s.side)?s.side:t.side,acc:hexOk(s.acc)?s.acc:t.acc};
  for(const[k,v]of Object.entries({'--main':c.main,'--side':c.side,'--acc':c.acc,'--mi':inkOn(c.main),'--si':inkOn(c.side),'--ai':inkOn(c.acc),'--op':s.op+'%','--dim':s.dim+'%','--rad':s.rad+'px','--font':s.font,'--fs':s.scale+'px',...(MIX?{}:{'--s1':rgba(c.side,s.op),'--m1':rgba(c.main,s.op),'--t1':rgba(c.main,s.dim)}),'--tex':s.side?'none':TEX[s.theme]||'none','--tex2':s.main?'none':TEX2[s.theme]||'none'}))r.setProperty(k,v);
  r.fontSize='';Snd.clickVol(s.cv);Snd.master(s.mv);
  let el=$('#ucss');if(!el){el=document.createElement('style');el.id='ucss';document.head.append(el)}el.textContent=s.css||'';
  if(s.bg==='solid'){Bg.set(s.theme,'data:,',true,false);$('#bgimg').style.background=c.main;return}$('#bgimg').style.background='';
- if(s.bg==='custom'){const b=await Store.blob.get('bg');if(b){if(bgURL)URL.revokeObjectURL(bgURL);bgURL=URL.createObjectURL(b);Bg.set(s.theme,bgURL,true,s.motion);return}}
- Bg.set(s.theme,null,false,s.motion)}
+ if(s.bg==='custom'){const b=await Store.blob.get('bg');if(b){if(bgURL)URL.revokeObjectURL(bgURL);bgURL=URL.createObjectURL(b);Bg.set(t.fx||s.theme,bgURL,true,s.motion);return}}
+ if(t.my){Bg.set(t.fx,myURL(s.theme),false,s.motion);return}Bg.set(TH[s.theme]?s.theme:'sunset',null,false,s.motion)}
 const snapDesign=()=>{const{hist,...o}=core.set;core.set.hist=[...(hist||[]),JSON.stringify(o)].slice(-12)};
 const undoDesign=()=>{const h=core.set.hist||[];if(!h.length)return false;const o=JSON.parse(h.at(-1));core.set={...DEF(),...o,hist:h.slice(0,-1)};save();applyTheme();return true};
 const setD=o=>{snapDesign();Object.assign(core.set,o);save();applyTheme()};

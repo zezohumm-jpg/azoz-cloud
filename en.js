@@ -1888,4 +1888,12 @@ window.EN_=[["انقفلت نافذة الدخول قبل ما تكمل.","The s
 ["Language / اللغة","Language"],
 ["نطرح ¤","subtract ¤"],
 ["نضيف ¤","add ¤"],
-["ليل العلا","AlUla night"]];
+["ليل العلا","AlUla night"],
+["لوحات مرسومة","Painted"],
+["واقعية","Realistic"],
+["خاصة فيك","Only yours"],
+["خلفية وحدة","1 background"],
+["خلفيتين","2 backgrounds"],
+["¤ خلفيات","¤ backgrounds"],
+["خلفية متحركة (أوراق، موج، شلال، مطر)","Moving background (leaves, waves, waterfall, rain)"],
+["الغابة الممطرة","Rainforest"]];
