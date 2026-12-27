@@ -45,7 +45,7 @@ let timer;
 function pump(){const t=ac.currentTime+1.8;for(const k in on)for(const e of on[k].ev)e.run(t)}
 function play(k,vr,v=vols[k]??.6){const c=ctx();stop(k);const g=gn(c,0);g.connect(master);const st=[];const ev=KIND[k].v[vr][1](c,g,st);g.gain.setTargetAtTime(v,c.currentTime,.5);vols[k]=v;on[k]={vr,g,st,ev};pump();clearInterval(timer);timer=setInterval(pump,500)}
 function stop(k){const o=on[k];if(!o)return;delete on[k];o.g.gain.cancelScheduledValues(ac.currentTime);o.g.gain.setTargetAtTime(0,ac.currentTime,.25);setTimeout(()=>{o.st.forEach(s=>{try{s.stop()}catch{}});o.g.disconnect()},1500);if(!Object.keys(on).length)clearInterval(timer)}
-const T={basic:'drop',ocean:'bubble',forest:'wood',lavender:'chime',sunset:'marimba'};
+const T={basic:'drop',ocean:'bubble',forest:'wood',moon:'wood',lavender:'chime',sunset:'marimba'};
 function click(kind){if(!cv||kind==='off')return;let c;try{c=ctx()}catch{return}const t=c.currentTime+.005,o=gn(c,cv);o.connect(master);const a={type:'sine',pan:0,at:.003};
  if(kind==='drop'){tone(c,o,t,[R(620,700),1500],.35,.075,{...a,wet:.35});tone(c,o,t+.06,[1300,1900],.10,.05,{...a,wet:.35})}
  else if(kind==='bubble'){[0,.045,.085].forEach((d,i)=>tone(c,o,t+d,[380+i*190,640+i*240],.28-.06*i,.055,{...a,wet:.2}))}
