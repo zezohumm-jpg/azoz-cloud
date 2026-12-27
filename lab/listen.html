@@ -7,7 +7,7 @@ const S='oddadmix-tiny-voca-neural-saudi-code-switching',W='oddadmix-voca-arabic
 const w=(a,b,n)=>[a,b,W,'speak',t=>[t,M,n,1,0,1]];
 const V=[['أ','رجل سعودي (اخترته)',S,'synth',t=>[t,'Male',1]],['ب','امرأة سعودية (اخترتها)',S,'synth',t=>[t,'Female',1]],
 ['1','رجل سعودي ثاني',0,[['تسجيل 1',Z+'3.wav'],['تسجيل 2',Z+'4.wav'],['تسجيل 3',Z+'0.wav']]],
-['2','راوي كتب، فصحى',0,[1,2,3,4].map(n=>['تسجيل '+n,R+n+'.wav'])],
+['2','راوي، فصحى وخليجي',0,[['تسجيل فصحى',R+'1.wav'],['تسجيل خليجي',R+'4.wav']]],
 w('3','رجل، فصحى، أسلوب أخبار','أخبار · News (M)'),w('4','امرأة، فصحى، أسلوب أخبار','أخبار · News (F)'),w('5','رجل، فصحى، أسلوب قصص','قصص · Story (M)'),w('6','امرأة، فصحى، أسلوب قصص','قصص · Story (F)'),
 ['7','أصوات فصحى متنوعة',0,[['رجل هادي',Y+'receptionist.wav'],['مذيعة',Y+'dictor.wav'],['راوي',Y+'asc_original.wav'],['امرأة، صوت منخفض',Y+'singer.wav']]]];
 const C={},A=new Audio,m=document.getElementById('m');
