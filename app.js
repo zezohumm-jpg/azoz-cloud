@@ -1,5 +1,5 @@
 // النواة: الحالة، الثيم، المؤقت، المصوّر، المساعد
-const VER='4.9';
+const VER='5.0';
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -96,14 +96,14 @@ class Player{
  // صوت الشرح. مع صوت قوقل: تسجيل واحد متصل والمشاهد تمشي عليه، فما ينقطع الكلام
  mute(){this.voice=false;this.vk=0;this.wait=null;$('.pv',this.el).setAttribute('aria-pressed',false);$('.pv',this.el).classList.remove('ld');this.drop();tts?.stop?.()}
  drop(){if(this.au){this.au.pause();URL.revokeObjectURL(this.au.src);this.au=null}}
- async talk(dev){const m=this.m,sc=m.sc,b=$('.pv',this.el);if(!sc)return;if(sc.alt){this.load(sc.alt,false);sc.alt.solo=false;return this.talk(dev)}const L=sc.steps.map(s=>s.say),md=window.claude?'dev':Voice.mode(L.join(' '));if(!md){toast('هذا المتصفح ما فيه صوت.');return}if(md==='none'&&!window.claude){toast('هذا المتصفح ما فيه صوت عربي.',4000);return}
+ async talk(dev){const m=this.m,sc=m.sc,b=$('.pv',this.el);if(!sc)return;if(sc.alt){this.load(sc.alt,false);sc.alt.solo=false;return this.talk(dev)}const L=sc.steps.map(s=>s.say),md=window.claude?'dev':Voice.mode(L.join(' '));if(!md){toast('هذا المتصفح ما فيه صوت.');return}if((md==='none'||md==='rob')&&!window.claude){this.mute();toast(Voice.why(),7000);return}
   this.voice=true;b.setAttribute('aria-pressed',true);if(md!=='gem'){if(!m.playing)m.play();this.speak(L[m.step()]);return}if(sc.solo){this.speak(L.at(-1));return}
-  const k=this.vk=Date.now(),was=m.playing;if(was)m.toggle();b.classList.add('ld');const cap=$('.cap',this.el),old=cap.textContent;cap.textContent='أجهز الصوت الطبيعي…';let r;try{r=await Voice.scene(L)}catch(e){console.warn('voice',e)}if(this.vk!==k||m.sc!==sc||m.dead)return;b.classList.remove('ld');cap.textContent=old;
-  if(!r){const n=Voice.mode(L.join(' '));if(n==='nat'||n==='dev'){m.play();this.speak(L[m.step()])}else{this.mute();toast('خلص حد الصوت الطبيعي المجاني لليوم. كمّل بالقراءة، ويرجع بكرة.',5000);m.play()}return}
+  const k=this.vk=Date.now(),was=m.playing;if(was)m.toggle();b.classList.add('ld');const cap=$('.cap',this.el),old=cap.textContent;cap.textContent='أجهز الصوت الطبيعي…';let r;try{r=await Voice.scene(L,(n,N)=>{if(this.vk===k)cap.textContent=`أجهز الصوت الطبيعي… ${n} من ${N}`})}catch(e){console.warn('voice',e)}if(this.vk!==k||m.sc!==sc||m.dead)return;b.classList.remove('ld');cap.textContent=old;
+  if(!r){const n=Voice.mode(L.join(' '));if(n==='nat'){m.play();this.speak(L[m.step()])}else{this.mute();toast(Voice.why(),6000);m.play()}return}
   m.tm=L.map((_,i)=>({t0:r.at[i],tr:Math.min(m.tm[i].tr,(r.at[i+1]-r.at[i])*.55),end:r.at[i+1]}));m.dur=r.dur;this.drop();const A=this.au=new Audio(r.url);A.preload='auto';m.seek(0);m.play()}
  // صوت الجهاز: المشهد الجديد ينتظر لين تخلص الجملة
  line(t){const m=this.m;if(this.sp&&!window.claude){const w=this.wait={},go=()=>{if(this.wait===w&&this.voice&&!m.dead){this.wait=null;m.play();this.speak(t)}};m.toggle();this.sp.then(go,go)}else this.speak(t)}
- speak(t){if(!tts||!t)return;const v=this.sv=Date.now();if(!window.claude&&Voice.mode(t)==='gem'){Voice.stop();Voice.one(t).then(u=>{if(this.sv!==v||!this.voice||this.m.dead){URL.revokeObjectURL(u);return}this.a1?.pause();const A=this.a1=new Audio(u);A.onended=()=>URL.revokeObjectURL(u);A.play().catch(()=>{})},()=>{});return}
+ speak(t){if(!tts||!t)return;if(!window.claude&&!Voice.can(t))return;const v=this.sv=Date.now();if(!window.claude&&Voice.mode(t)==='gem'){Voice.stop();Voice.one(t).then(u=>{if(this.sv!==v||!this.voice||this.m.dead){URL.revokeObjectURL(u);return}this.a1?.pause();const A=this.a1=new Audio(u);A.onended=()=>URL.revokeObjectURL(u);A.play().catch(()=>{})},()=>{});return}
   const p=this.sp=tts.speak(t.slice(0,1900));p.catch(e=>{if(e?.code==='not_granted'){this.voice=false;$('.pv',this.el).hidden=true}}).finally(()=>{if(this.sp===p)this.sp=null})}
  load(sc,play=true){const vo=this.voice&&play;this.drop();this.a1?.pause();this.wait=null;this.sp=null;sc.solo=!play;this.sc=sc;this.m.load(sc);$('.cap',this.el).textContent=sc.steps[0].say;if(play)this.m.play();if(vo)this.talk(1)}
  full(on){if(on===!!this.isFull)return;const e=this.el;this.isFull=on;if(on){this.ph=document.createElement('div');this.ph.style.height=e.offsetHeight+'px';e.replaceWith(this.ph);document.body.append(e);e.classList.add('full');document.body.classList.add('playfull');const rq=e.requestFullscreen?.();rq?.then(()=>{this.native=true}).catch(()=>{});if(!this.m.playing)this.m.play();$('.pclose',e).focus({preventScroll:true})}else{e.classList.remove('full');document.body.classList.remove('playfull');if(this.ph?.isConnected)this.ph.replaceWith(e);else{e.remove();this.destroy()}if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});this.native=false}requestAnimationFrame(()=>this.m.fit())}
