@@ -160,3 +160,8 @@ dialog.wide{width:min(62rem,96vw);max-height:94dvh;height:94dvh;padding:1rem;ove
 .player.full .askv{width:100%;max-width:980px;margin:auto}.player.full .askp{max-height:34vh}
 
 .aska{white-space:pre-line}.asks{color:#4b4666;line-height:1.7}.asks .lnk{color:#234a9c;min-height:28px;text-align:start}
+
+#lng{font-weight:700}.glng{justify-self:end;font-weight:700}
+html.en #nav button small{display:none}html.en #nav button{font-size:.8rem}html.en .player .cap[dir=auto]{unicode-bidi:plaintext}
+@media(max-width:700px){#lng{padding-inline:.65rem;font-size:.82rem}}@media(max-width:430px){#saved{display:none}}
+@media(max-width:700px){html.en #nav button{font-size:.68rem;letter-spacing:-.01em}}

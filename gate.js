@@ -6,13 +6,14 @@ const show=v=>{g.hidden=!v;app.hidden=chat.hidden=v};
 // متصفحات التطبيقات (انستقرام وغيره) قوقل يمنع الدخول منها
 const inApp=/Instagram|FBAN|FBAV|Snapchat|Twitter|TikTok|musical_ly|Line\//i.test(navigator.userAgent);
 function draw(done){const up=mode==='up',rs=mode==='reset';
- g.innerHTML=`<div class="gbox"><div><h1>عزوز × كلاود</h1><p class="mut">${rs?'اكتب إيميلك ويوصلك رابط تغيّر فيه كلمة المرور.':'سؤالك يتحول إلى شرح متحرك. ادخل بحسابك وينحفظ تقدمك على كل أجهزتك.'}</p></div>
+ g.innerHTML=`<div class="gbox"><button class="lnk glng" type="button">${LG.ui==='en'?'<span class="noi">العربية</span>':'English'}</button><div><h1>عزوز × كلاود</h1><p class="mut">${rs?'اكتب إيميلك ويوصلك رابط تغيّر فيه كلمة المرور.':'سؤالك يتحول إلى شرح متحرك. ادخل بحسابك وينحفظ تقدمك على كل أجهزتك.'}</p></div>
  ${rs?'':`<button class="btn gg" id="gg" type="button">${G}<span>الدخول بحساب قوقل</span></button>${inApp?'<p class="sm">إذا قوقل ما اشتغل هنا، افتح الموقع في Safari أو Chrome.</p>':''}<p class="or"><span>أو بالإيميل</span></p>
  <div class="seg"><button class="btn" type="button" data-md="in" aria-pressed="${!up}">عندي حساب</button><button class="btn" type="button" data-md="up" aria-pressed="${up}">حساب جديد</button></div>`}
  <form class="stack" id="gf" style="gap:.7rem">${up?`<label class="fld">اسمك<input class="in" id="gn" autocomplete="name" maxlength="60" required value="${esc(name)}"></label>`:''}<label class="fld">الإيميل<input class="in" id="gm" type="email" inputmode="email" autocomplete="${up?'email':'username'}" dir="ltr" required value="${esc(mail)}"></label>${rs?'':`<label class="fld">كلمة المرور<input class="in" id="gp" type="password" autocomplete="${up?'new-password':'current-password'}" dir="ltr" ${up?'minlength="8"':''} required></label>${up?'<p class="sm mut">8 خانات أو أكثر.</p>':''}`}
  <button class="btn pri big" id="gb">${rs?'أرسل الرابط':up?'سجل وادخل':'دخول'}</button><p id="ge" role="alert" hidden></p></form>
  ${rs?'<button class="lnk" type="button" data-md="in">رجوع للدخول</button>':up?'':'<button class="lnk" type="button" data-md="reset">نسيت كلمة المرور؟</button>'}
  <p class="sm mut">صاحب الموقع يشوف اسمك وإيميلك وعدد مرات دخولك.</p></div>`;
+ $('.glng',g).onclick=()=>LG.ui_(LG.ui==='en'?'ar':'en');
  const er=(t,ok)=>{const e=$('#ge');e.hidden=!t;e.textContent=t||'';e.className=ok?'ok':''},keep=()=>{mail=$('#gm')?.value.trim()||mail;name=$('#gn')?.value.trim()||name};
  const run=async f=>{er('');$$('button',g).forEach(b=>b.disabled=true);try{await f()}catch(e){er(e.ar||'ما تم الدخول. جرب مرة ثانية.')}finally{$$('button',g).forEach(b=>b.disabled=false)}};
  $$('[data-md]',g).forEach(b=>b.onclick=()=>{keep();mode=b.dataset.md;draw(done)});
