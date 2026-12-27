@@ -7,7 +7,19 @@ const spoken=t=>{t=String(t).replace(/[«»"“”*_#]/g,'');if(!/[\u0600-\u06ff
 const cur=()=>VS[core.set.vn]?core.set.vn:'Charon',own=()=>core.set.ve!=='gem'&&!!window.Own?.ok(),goog=()=>AI.kind==='gemini'&&(AI.ttsOk()||AI.liveOk());
 const f16=(f,sr)=>{const b=new Int16Array(f.length);for(let i=0;i<b.length;i++)b[i]=Math.max(-1,Math.min(1,f[i]))*32767;return wav(new Uint8Array(b.buffer),'audio/l16;rate='+sr)};
 // على كرت الشاشة يجهز بلحظة فما نحفظ شي، وعلى الجوال نحفظ آخر المقاطع بس
-const mine=(X,say)=>{const f=async()=>{const O=[];for(let i=0;i<X.length;i++){O.push(await Own.speak(X[i]));say?.(i+1,X.length)}const sr=O[0].sr,g=.34*sr|0,N=O.reduce((a,o)=>a+o.f.length+g,0),B=new Float32Array(N),at=[];let p=0;for(const o of O){at.push(p/sr);B.set(o.f,p);p+=o.f.length+g}return{blob:f16(B,sr),dur:N/sr,at:[...at,N/sr]}};return Own.fast()?f():once('tts_'+hash('O'+Own.cur()+X.join('\n\n')),f)};
+const GAP=.34,okey=X=>'tts_'+hash('O'+Own.cur()+X.join('\n\n')),glue=O=>{const sr=O[0].sr,g=GAP*sr|0,N=O.reduce((a,o)=>a+o.f.length+g,0),B=new Float32Array(N),at=[];let p=0;for(const o of O){at.push(p/sr);B.set(o.f,p);p+=o.f.length+g}return{blob:f16(B,sr),dur:N/sr,at:[...at,N/sr]}};
+const mine=(X,say)=>{const f=async()=>{const O=[];for(let i=0;i<X.length;i++){O.push(await Own.speak(X[i]));say?.(i+1,X.length)}return glue(O)};return Own.fast()?f():once(okey(X),f)};
+// جهاز أبطأ: يبدأ الفيديو أول ما يتأكد إن الباقي يلحق يجهز قبل ما نوصله
+class Seq{constructor(el,S,o){this.e=el;this.S=S;this.o=o;this.k=-1;this.w=-1;el.onended=()=>{const n=this.k+1;if(n<S.n)this.to(n,0,true)}}
+ to(k,x,go){const p=this.S.parts[k],e=this.e;if(!p){this.w=k;this.wx=x;e.pause();this.o.wait();return}this.w=-1;if(this.k!==k){this.k=k;e.src=p.url;e.playbackRate=this.r||1}e.currentTime=x;if(go)e.play().catch(()=>{})}
+ got(k){if(this.w===k){const x=this.wx;this.w=-1;this.to(k,x,false);this.o.go(this.currentTime)}}
+ get currentTime(){return(this.S.at[Math.max(0,this.k)]||0)+(this.e.currentTime||0)}
+ set currentTime(t){const A=this.S.at;let k=0;while(k<this.S.n-1&&t>=A[k+1])k++;this.to(k,Math.max(0,t-A[k]),!this.e.paused)}
+ get duration(){return this.S.dur}get paused(){return this.w>=0||this.e.paused}get readyState(){return this.w>=0?0:this.e.readyState}
+ set playbackRate(r){this.r=r;this.e.playbackRate=r}get src(){return''}
+ play(){if(this.w>=0||this.k<0&&!this.S.parts[0])return Promise.resolve();if(this.k<0)this.to(0,0);return this.e.play()}pause(){this.e.pause()}free(){this.off=true;this.e.onended=null;this.e.pause();for(const p of this.S.parts)URL.revokeObjectURL(p.url)}}
+const flow=async(X,say,dead)=>{if(await Store.blob.get(okey(X)))return null;const S={n:X.length,parts:[],at:[],dur:0,on:null},W=X.map(x=>x.length+8),O=[];const calc=()=>{const d=S.parts.reduce((a,p)=>a+p.dur,0),c=d/W.slice(0,S.parts.length).reduce((a,b)=>a+b,0);let p=0;S.at=W.map((w,i)=>{const z=p;p+=S.parts[i]?.dur??w*c;return z});S.at.push(p);S.dur=p;return d};
+ return new Promise((ok,no)=>(async()=>{let up=false;for(let i=0;i<X.length;i++){if(dead())return ok(null);const o=await Own.speak(X[i]);O.push(o);const g=GAP*o.sr|0,f=new Float32Array(o.f.length+g);f.set(o.f);S.parts.push({url:URL.createObjectURL(f16(f,o.sr)),dur:f.length/o.sr});const d=calc();say?.(i+1,X.length);S.on?.(i);if(!up&&(i===X.length-1||Own.rate*1.15*(S.dur-d)<d*.9)){up=true;ok(S)}}if(!dead())keep(okey(X),glue(O)).catch(()=>{})})().catch(e=>{S.fail?.(e);no(e)}))};
 const clean=t=>spoken(t).replace(/\s+/g,' ').replace(/([^.!؟?،:])$/,'$1.').trim();
 // ملف WAV من البيانات الراجعة
 function wav(b,mime){if(/wav/.test(mime))return new Blob([b],{type:'audio/wav'});const sr=+(/rate=(\d+)/.exec(mime)?.[1]||24000),h=new ArrayBuffer(44),v=new DataView(h),s=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));s(0,'RIFF');v.setUint32(4,36+b.length,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,b.length,true);return new Blob([h,b],{type:'audio/wav'})}
@@ -24,7 +36,8 @@ const parts=(X,say)=>once('tts_'+hash('L'+vo(X.join('\n\n'))),async()=>{const O=
 function marks(L,o){const w=L.map(t=>t.replace(/[^\p{L}\p{N}]/gu,'').length+7),T=w.reduce((a,b)=>a+b,0),R=[0];let c=0;for(let i=0;i<L.length-1;i++){c+=w[i];const x=c/T*o.dur,lo=R.at(-1)+.6,z=o.sil.filter(s=>s[1]>lo&&Math.abs((s[0]+s[1])/2-x)<Math.max(1.6,o.dur*.12)).map(s=>[(s[0]+s[1])/2,Math.abs((s[0]+s[1])/2-x)-(s[1]-s[0])*2.2]).sort((a,b)=>a[1]-b[1])[0];R.push(Math.min(o.dur-.3*(L.length-i-1),Math.max(lo,z?z[0]:x)))}return[...R,o.dur]}
 const NAT=/natural|online|neural|premium|enhanced|siri|google/i,vs=ar=>(window.speechSynthesis?.getVoices()||[]).filter(v=>v.lang.toLowerCase().startsWith(ar?'ar':'en')).sort((a,b)=>NAT.test(b.name)-NAT.test(a.name)||/sa$/i.test(b.lang)-/sa$/i.test(a.lang));
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch{}
-window.Voice={VS,cur,marks,spoken,own,goog,SIL:'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=',
+window.Voice={VS,cur,marks,spoken,own,goog,Seq,
+ flow(L,say,dead){return own()&&Own.live&&!Own.fast()?flow(L.map(clean),say,dead):Promise.resolve(null)},SIL:'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=',
  // أول ضغطة: لو صوت الموقع مو نازل يعرضه مرة وحدة
  ask(force){return own()||core.set.ve==='gem'&&goog()||!window.Own?Promise.resolve(true):Own.ask(force)},
  // gem: صوت قوقل، nat: صوت طبيعي في المتصفح، dev: صوت الجهاز للإنجليزي، rob: عربي بصوت الروبوت القديم وهذا ما نشغّله أبدًا

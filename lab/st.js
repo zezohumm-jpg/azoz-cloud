@@ -92,7 +92,7 @@ async function speak(t){for(let a=0;;a++)try{clearTimeout(idle);await up();const
 let asked=false;
 window.Own={VO,norm,cut,speak,cur:vox,
  ok:()=>!!info()&&LS('az-sx')!=='off',able:()=>!window.claude&&location.protocol==='https:'&&!!window.WebAssembly&&!!window.indexedDB&&LS('az-sx')!=='off',
- get live(){return live},get rate(){return rate},fast:()=>live==='gpu',warm:()=>{if(info())up().then(rest,()=>{})},info,
+ get live(){return live},get rate(){return rate},fast:()=>live==='gpu',wake:()=>up().then(rest),warm:()=>{if(info())up().then(rest,()=>{})},info,
  async size(){const r=await pick();return ST.size(ST.files('cpu',r,vox()))},
  async install(say,sig){const run=await pick();let er;for(const set of ORD)try{await ST.get(ST.files(set,run,vox()),say,sig);LS('az-st',JSON.stringify({set,run}));{const F=ST.files(set,run,vox()).map(key);T('readwrite',s=>{const q=s.getAllKeys();q.onsuccess=()=>q.result.forEach(k=>{if(!F.includes(k))s.delete(k)});return q}).catch(()=>{})}if(LS('az-sx')==='off')LS('az-sx',null);return}catch(e){er=e;if(e?.code!=='gone'&&e?.code!=='hash')throw e}throw er},
  async remove(){boot=null;live='';LS('az-st',null);LS('az-sx',null);await ST.clear()},
