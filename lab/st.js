@@ -27,7 +27,7 @@ const box=function(){
    let t=o.t.trim();if(!/[.!?؟…,،;؛:]["')\]»]*$/.test(t))t+='.';for(const x of X.sents(t))await rd(x);const W=A.map(([w,e],i)=>trim(w,e,i===A.length-1?.3:.5)),N=W.reduce((a,w)=>a+w.length,0),f=new Float32Array(N);let p=0,mx=0;for(const w of W){f.set(w,p);p+=w.length}for(let i=0;i<N;i++){const a=Math.abs(f[i]);if(a>mx)mx=a}if(mx>.99)for(let i=0;i<N;i++)f[i]*=.99/mx;return{pcm:f,sr:SR}}
   const H={async boot(o){ort=await import(URL.createObjectURL(new Blob([o.ort],{type:'text/javascript'})));ort.env.wasm.numThreads=1;ort.env.wasm.wasmBinary=o.wasm;ort.env.logLevel='error'},
    async load(o){const t=performance.now();S[o.k]=await ort.InferenceSession.create(new Uint8Array(o.b),{executionProviders:['wasm'],graphOptimizationLevel:'all',enableCpuMemArena:false});return performance.now()-t},
-   async front(o){await X.init({ort,enc:S.enc,dec:S.dec,...o})},async ph(o){const r=[];for(const x of X.sents(o.t)){const p=await X.phonemize(x);if(p)r.push(p.S.map((s,i)=>(p.st[i]===1?'ˈ':p.st[i]===2?'ˌ':'')+s).join(' '))}return r},say};
+   async front(o){await X.init({ort,enc:S.enc,dec:S.dec,...o})},dia(o){return X._.tash(o.a)},en(o){return o.a.map(w=>X._.word(w).map(([p,s])=>(s?s>1?'ˌ':'ˈ':'')+p).join(''))},inlex(o){return o.a.filter(w=>!X._.has(w))},async ph(o){const r=[];for(const x of X.sents(o.t)){const p=await X.phonemize(x);if(p)r.push(p.S.map((s,i)=>(p.st[i]===1?'ˈ':p.st[i]===2?'ˌ':'')+s).join(' '))}return r},say};
   let ch=Promise.resolve();port.onmessage=e=>{const{i,f,o}=e.data;ch=ch.then(async()=>{try{const r=await H[f](o||{});port.postMessage({i,r},r&&r.pcm?[r.pcm.buffer]:[])}catch(x){port.postMessage({i,e:String(x&&x.message||x).slice(0,400)})}})}
  };
  // الشغل كله في عامل خلفي عشان ما تعلق الصفحة
