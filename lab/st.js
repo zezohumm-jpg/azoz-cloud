@@ -76,7 +76,9 @@ const cut=t=>{const O=[];let c='';for(const p of t.split(/(?<=[.!?؟؛])\s+/).fl
 // ---------- صوت الموقع: التثبيت والتشغيل ----------
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
 const VO={M1:'رجل',M2:'رجل ثاني',M3:'رجل ثالث',M4:'رجل رابع',M5:'رجل خامس',F1:'امرأة',F2:'امرأة ثانية',F3:'امرأة ثالثة',F4:'امرأة رابعة',F5:'امرأة خامسة'};
-const ORD=['gpu','cpu','alt','full'],IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1,PH=IOS||/Android|Mobile|HarmonyOS/i.test(navigator.userAgent);
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1,PH=IOS||/Android|Mobile|HarmonyOS/i.test(navigator.userAgent);
+// نفس الملفات تشتغل على كرت الشاشة وعلى المعالج. الباقي احتياط لو اختفى الأول من مصدره
+const ORD=PH?['cpu','alt']:['cpu','alt','full'];
 let live='',boot=null,loaded=new Set,idle,rate=0;
 const info=()=>{try{return JSON.parse(LS('az-st')||'null')}catch{return null}};
 const vox=()=>{const v=typeof core!=='undefined'&&core?.set?.vo;return VO[v]?v:'M1'};
@@ -91,8 +93,8 @@ let asked=false;
 window.Own={VO,norm,cut,speak,cur:vox,
  ok:()=>!!info()&&LS('az-sx')!=='off',able:()=>!window.claude&&location.protocol==='https:'&&!!window.WebAssembly&&!!window.indexedDB&&LS('az-sx')!=='off',
  get live(){return live},get rate(){return rate},fast:()=>live==='gpu',warm:()=>{if(info())up().then(rest,()=>{})},info,
- async size(){const r=await pick();return ST.size(ST.files('gpu',r,vox()))},
- async install(say,sig){const run=await pick();let er;for(const set of ORD)try{await ST.get(ST.files(set,run,vox()),say,sig);LS('az-st',JSON.stringify({set,run}));if(LS('az-sx')==='off')LS('az-sx',null);return}catch(e){er=e;if(e?.code!=='gone'&&e?.code!=='hash')throw e}throw er},
+ async size(){const r=await pick();return ST.size(ST.files('cpu',r,vox()))},
+ async install(say,sig){const run=await pick();let er;for(const set of ORD)try{await ST.get(ST.files(set,run,vox()),say,sig);LS('az-st',JSON.stringify({set,run}));{const F=ST.files(set,run,vox()).map(key);T('readwrite',s=>{const q=s.getAllKeys();q.onsuccess=()=>q.result.forEach(k=>{if(!F.includes(k))s.delete(k)});return q}).catch(()=>{})}if(LS('az-sx')==='off')LS('az-sx',null);return}catch(e){er=e;if(e?.code!=='gone'&&e?.code!=='hash')throw e}throw er},
  async remove(){boot=null;live='';LS('az-st',null);LS('az-sx',null);await ST.clear()},
  // يسأل مرة وحدة قبل التحميل، وبعدها يشتغل على طول
  async ask(force){if(this.ok())return true;if(!this.able()||asked&&!force)return false;asked=true;const mb=Math.round(await this.size()/1e6);return new Promise(ok=>{let C=null,done=false;const d=dlg(`<div class="stack"><h2>صوت الموقع</h2><p>صوت طبيعي ينزل على جهازك مرة وحدة، حوالي ${mb} ميجا. بعدها يشتغل على طول، بدون حد يومي ولا اشتراك ولا مفتاح.</p>${PH?'<p class="sm mut">الأفضل تنزله وأنت على الواي فاي.</p>':''}<div class="barr" id="stb" hidden style="height:.9rem"><i style="width:0"></i></div><p class="sm mut" id="stt" role="status" hidden></p><div class="row"><button class="btn pri" id="stg">نزّل الصوت</button><button class="btn" id="stn">مو الحين</button></div></div>`),q=s=>d.querySelector(s);const fin=v=>{if(done)return;done=true;d.removeEventListener('close',cl);C?.abort();if(d.open)d.close();ok(v)},cl=()=>fin(false);d.addEventListener('close',cl);q('#stn').onclick=()=>fin(false);q('#stg').onclick=async()=>{C=new AbortController;q('#stg').disabled=true;q('#stb').hidden=q('#stt').hidden=false;q('#stt').textContent='يبدأ التحميل…';try{await this.install(p=>{q('#stb i').style.width=p*100+'%';q('#stt').textContent=`${Math.round(p*mb)} من ${mb} ميجا`},C.signal);C=null;q('#stt').textContent='أشغّل الصوت أول مرة…';await up();rest();fin(true)}catch(e){if(done)return;C=null;console.warn('st',e?.code||e,e?.m||'');q('#stt').textContent=e?.code==='full'?'مساحة الجهاز ما تكفي. فضّ شوي مساحة وجرّب.':e?.code==='net'?'النت انقطع. اضغط مرة ثانية ويكمل من وين ما وقف.':'ما قدرت أشغّل الصوت على هذا الجهاز.';q('#stg').disabled=false;q('#stg').textContent='جرّب مرة ثانية'}}})}};
