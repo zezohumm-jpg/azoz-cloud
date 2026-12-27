@@ -22,7 +22,7 @@ const key=f=>f.h||f.u,has=async f=>!!(await T('readonly',s=>s.count(key(f))));
 async function pull(f,tick){const got=await T('readonly',s=>s.get(key(f)));if(got){tick(f.s);return}const r=await fetch(f.u,{credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw{code:'net',f:f.k,s:r.status};const rd=r.body.getReader(),A=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;A.push(value);n+=value.length;tick(value.length)}const b=new Uint8Array(n);let p=0;for(const a of A){b.set(a,p);p+=a.length}if(f.h){const d=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');if(d!==f.h)throw{code:'hash',f:f.k}}await T('readwrite',s=>s.put(new Blob([b]),key(f)))}
 // ---------- داخل الصندوق ----------
 const box=function(){
- const W=function(){
+ const W=function(port){
   const MM=WebAssembly.Memory,mk=function(d){if(d&&d.shared&&d.maximum>8192)for(const m of [d.maximum,32768,16384,8192])try{return new MM({...d,maximum:m})}catch(e){}return new MM(d)};mk.prototype=MM.prototype;WebAssembly.Memory=mk;
   let ort,S={},C,I,V={};const txt=t=>new TextDecoder().decode(t);
   const prep=(t,l)=>{t=t.normalize('NFKD').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/[–‑—]/g,'-').replace(/[“”]/g,'"').replace(/[‘’´`]/g,"'").replace(/[_\[\]|\/#→←]/g,' ').replace(/[♥☆♡©\\]/g,'').replace(/ ([,.!?;:'])/g,'$1').replace(/\s+/g,' ').trim();if(!/[.!?;:,'")\]}…]$/.test(t))t+='.';return`<${l}>${t}</${l}>`};
@@ -37,24 +37,23 @@ const box=function(){
   const H={async boot(o){C=JSON.parse(txt(o.cfg));I=JSON.parse(txt(o.idx));ort=await import(URL.createObjectURL(new Blob([o.ort],{type:'text/javascript'})));ort.env.wasm.numThreads=1;ort.env.wasm.wasmBinary=o.wasm;ort.env.logLevel='error';H.gpu=o.gpu},
    async load(o){const t=performance.now();S[o.k]=await ort.InferenceSession.create(new Uint8Array(o.b),{executionProviders:o.ep||(H.gpu?['webgpu']:['wasm']),graphOptimizationLevel:'all',enableCpuMemArena:false,...(o.lean?{}:{extra:{session:{disable_quant_qdq:'1'}}})});return performance.now()-t},
    voice(o){const j=JSON.parse(txt(o.b)),f=s=>new ort.Tensor('float32',Float32Array.from(s.data.flat(Infinity)),s.dims);V[o.v]={ttl:f(j.style_ttl),dp:f(j.style_dp)}},say};
-  let ch=Promise.resolve();self.onmessage=e=>{const{i,f,o}=e.data;ch=ch.then(async()=>{try{const r=await H[f](o);self.postMessage({i,r},r&&r.pcm?[r.pcm.buffer]:[])}catch(x){self.postMessage({i,e:String(x&&x.message||x).slice(0,400)})}})}
+  let ch=Promise.resolve();port.onmessage=e=>{const{i,f,o}=e.data;ch=ch.then(async()=>{try{const r=await H[f](o||{});port.postMessage({i,r},r&&r.pcm?[r.pcm.buffer]:[])}catch(x){port.postMessage({i,e:String(x&&x.message||x).slice(0,400)})}})}
  };
- const w=new Worker(URL.createObjectURL(new Blob(['('+W+')()'],{type:'text/javascript'})),{type:'module'});let P;
- w.onmessage=e=>P.postMessage(e.data,e.data.r&&e.data.r.pcm?[e.data.r.pcm.buffer]:[]);w.onerror=e=>P&&P.postMessage({i:0,e:'worker '+e.message});
- addEventListener('message',e=>{if(e.source!==parent||P||!e.ports[0])return;P=e.ports[0];P.onmessage=m=>{const o=m.data.o||{};w.postMessage(m.data,Object.values(o).filter(x=>x instanceof ArrayBuffer))}});parent.postMessage('st-ready','*')
+ // كرت الشاشة متاح للصندوق نفسه فقط، والمعالج يشتغل في عامل خلفي عشان ما تعلق الصفحة
+ let P;addEventListener('message',e=>{if(e.source!==parent||P||!e.ports[0])return;P=e.ports[0];if(e.data==='gpu'){W(P);return}const w=new Worker(URL.createObjectURL(new Blob(['onmessage=e=>{onmessage=null;('+W+')(e.ports[0])}'],{type:'text/javascript'})));w.onerror=e=>parent.postMessage('st-fail','*');w.postMessage(0,[P])});parent.postMessage('st-ready','*')
 };
 const CSP="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src blob: data:";
 let fr=null,port=null,n=0;const wait=new Map;
-const call=(f,o={})=>new Promise((ok,no)=>{const i=++n;wait.set(i,[ok,no]);port.postMessage({i,f,o},Object.values(o).filter(x=>x instanceof ArrayBuffer))});
+const call=(f,o={})=>new Promise((ok,no)=>{if(!port)return no({code:'dead'});const i=++n;wait.set(i,[ok,no]);port.postMessage({i,f,o},Object.values(o).filter(x=>x instanceof ArrayBuffer))});
 const kill=()=>{fr?.remove();fr=port=null;for(const[,no]of wait.values())no({code:'dead'});wait.clear()};
-const frame=()=>new Promise((ok,no)=>{fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');fr.style.cssText='position:absolute;width:0;height:0;border:0;visibility:hidden';fr.title='';fr.ariaHidden='true';fr.srcdoc=`<meta http-equiv="Content-Security-Policy" content="${CSP}"><script>(${box})()<\/script>`;const F=fr,to=setTimeout(()=>no({code:'frame'}),15000);const h=e=>{if(e.source!==F.contentWindow||e.data!=='st-ready')return;removeEventListener('message',h);clearTimeout(to);const c=new MessageChannel;port=c.port1;port.onmessage=m=>{const{i,r,e}=m.data;if(!i){console.warn('st',e);kill();return}const w=wait.get(i);wait.delete(i);e?w?.[1]({code:'run',m:e}):w?.[0](r)};F.contentWindow.postMessage('p','*',[c.port2]);ok()};addEventListener('message',h);document.body.append(fr)});
+const frame=run=>new Promise((ok,no)=>{fr=document.createElement('iframe');fr.setAttribute('sandbox','allow-scripts');fr.style.cssText='position:absolute;width:0;height:0;border:0;visibility:hidden';fr.title='';fr.ariaHidden='true';fr.srcdoc=`<meta http-equiv="Content-Security-Policy" content="${CSP}"><script>(${box})()<\/script>`;const F=fr,bad=e=>{if(e.source===F.contentWindow&&e.data==='st-fail'){removeEventListener('message',bad);if(fr===F)kill()}},to=setTimeout(()=>no({code:'frame'}),15000);const h=e=>{if(e.source!==F.contentWindow||e.data!=='st-ready')return;removeEventListener('message',h);clearTimeout(to);const c=new MessageChannel;port=c.port1;port.onmessage=m=>{const{i,r,e}=m.data;const w=wait.get(i);wait.delete(i);e?w?.[1]({code:'run',m:e}):w?.[0](r)};F.contentWindow.postMessage(run,'*',[c.port2]);ok()};addEventListener('message',h);addEventListener('message',bad);document.body.append(fr)});
 const raw=async f=>{const b=await T('readonly',s=>s.get(key(f)));if(!b)throw{code:'missing',f:f.k};return b.arrayBuffer()};
 window.ST={SETS,RUN,cfg,vfile,call,kill,has,
  files:(set,run,v)=>[...RUN[run],...cfg,vfile(v),...SETS[set]],
  size:F=>F.reduce((a,f)=>a+f.s,0),
  async ready(F){for(const f of F)if(!await has(f))return false;return true},
  async get(F,say){try{await navigator.storage?.persist?.()}catch{}const A=this.size(F);let g=0;for(const f of F)await pull(f,k=>{g+=k;say?.(Math.min(1,g/A))})},
- async start(set,run,v,opt={}){kill();await frame();const[o,w]=RUN[run];await call('boot',{ort:await raw(o),wasm:await raw(w),cfg:await raw(cfg[0]),idx:await raw(cfg[1]),gpu:run==='gpu'});await call('voice',{v,b:await raw(vfile(v))});const t={};for(const f of SETS[set])t[f.k]=Math.round(await call('load',{k:f.k,b:await raw(f),...opt}));return t},
+ async start(set,run,v,opt={}){kill();await frame(run);const[o,w]=RUN[run];await call('boot',{ort:await raw(o),wasm:await raw(w),cfg:await raw(cfg[0]),idx:await raw(cfg[1]),gpu:run==='gpu'});await call('voice',{v,b:await raw(vfile(v))});const t={};for(const f of SETS[set])t[f.k]=Math.round(await call('load',{k:f.k,b:await raw(f),...opt}));return t},
  async voice(v){await pull(vfile(v),()=>{});await call('voice',{v,b:await raw(vfile(v))})},
  say:o=>call('say',o),
  async clear(){kill();await T('readwrite',s=>s.clear())}};
