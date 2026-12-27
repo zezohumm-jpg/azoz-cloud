@@ -36,7 +36,11 @@ const parts=(X,say)=>once('tts_'+hash('L'+vo(X.join('\n\n'))),async()=>{const O=
 function marks(L,o){const w=L.map(t=>t.replace(/[^\p{L}\p{N}]/gu,'').length+7),T=w.reduce((a,b)=>a+b,0),R=[0];let c=0;for(let i=0;i<L.length-1;i++){c+=w[i];const x=c/T*o.dur,lo=R.at(-1)+.6,z=o.sil.filter(s=>s[1]>lo&&Math.abs((s[0]+s[1])/2-x)<Math.max(1.6,o.dur*.12)).map(s=>[(s[0]+s[1])/2,Math.abs((s[0]+s[1])/2-x)-(s[1]-s[0])*2.2]).sort((a,b)=>a[1]-b[1])[0];R.push(Math.min(o.dur-.3*(L.length-i-1),Math.max(lo,z?z[0]:x)))}return[...R,o.dur]}
 const NAT=/natural|online|neural|premium|enhanced|siri|google/i,vs=ar=>(window.speechSynthesis?.getVoices()||[]).filter(v=>v.lang.toLowerCase().startsWith(ar?'ar':'en')).sort((a,b)=>NAT.test(b.name)-NAT.test(a.name)||/sa$/i.test(b.lang)-/sa$/i.test(a.lang));
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch{}
-window.Voice={VS,cur,marks,spoken,own,goog,Seq,
+let own_=null;
+window.Voice={
+ // مين يتكلم الحين: أي صوت جديد يسكّت اللي قبله
+ take(who,stop){if(own_&&own_.who!==who){const o=own_;own_=null;try{o.stop()}catch{}}own_={who,stop}},free(who){if(own_?.who===who)own_=null},
+ VS,cur,marks,spoken,own,goog,Seq,
  flow(L,say,dead){return own()&&Own.live&&!Own.fast()?flow(L.map(clean),say,dead):Promise.resolve(null)},SIL:'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=',
  // أول ضغطة: لو صوت الموقع مو نازل يعرضه مرة وحدة
  ask(force){return own()||core.set.ve==='gem'&&goog()||!window.Own?Promise.resolve(true):Own.ask(force)},
