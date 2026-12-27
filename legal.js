@@ -1,5 +1,5 @@
-{let o=function(){dlg(`<div class="stack leg" dir="auto">${window.LG?.en?l:a}<button class="btn pri" data-x>${window.LG?.en?"Close":"إغلاق"}</button></div>`)},n=function(){const e=document.querySelector("#page .wrap");if(!e||e.querySelector("#ftr"))return;const s=document.createElement("footer");s.id="ftr";const i=document.createElement("button");i.type="button",i.id="legb",p(i),i.onclick=o,s.append(i),e.append(s)},r=function(){const e=document.querySelector("#page");e&&(new MutationObserver(n).observe(e,{childList:!0,subtree:!0}),n(),window.Legal={open:o})};var open=o,add=n,mount=r;const t=new Date().getFullYear(),a=`<h2>حقوق النشر وسياسة الاستخدام</h2>
-<p class="sm mut">آخر تحديث: ${t}. استمرارك في استخدام الموقع يعني موافقتك على هذه السياسة.</p>
+{let r=function(){dlg(`<div class="stack leg" dir="auto">${window.LG?.en?c:l}<button class="btn pri" data-x>${window.LG?.en?"Close":"إغلاق"}</button></div>`)},u=function(){const e=()=>{try{return localStorage.getItem("az-terms")===d}catch{return!1}};return new Promise(i=>{if(e())return i();const t=window.LG?.en,n=document.createElement("div");n.id="leggate",n.innerHTML=`<div class="legbox" dir="auto"><div class="legsc">${t?c:l}</div><p class="legc">${t?"By continuing you confirm you have read and agree to the Copyright & Terms of Use above.":"باستمرارك تؤكد أنك قرأت ووافقت على حقوق النشر وسياسة الاستخدام أعلاه."}</p><button class="btn pri big" id="legok">${t?"I have read and I agree":"قرأت وأوافق"}</button></div>`,document.body.append(n),n.querySelector("#legok").onclick=()=>{try{localStorage.setItem("az-terms",d)}catch{}n.remove(),i()}})},s=function(){const e=document.querySelector("#page .wrap");if(!e||e.querySelector("#ftr"))return;const i=document.createElement("footer");i.id="ftr";const t=document.createElement("button");t.type="button",t.id="legb",p(t),t.onclick=r,i.append(t),e.append(i)},a=function(){const e=document.querySelector("#page");e&&(new MutationObserver(s).observe(e,{childList:!0,subtree:!0}),s(),window.Legal={open:r,accept:u})};var open=r,accept=u,add=s,mount=a;const o=new Date().getFullYear(),l=`<h2>حقوق النشر وسياسة الاستخدام</h2>
+<p class="sm mut">آخر تحديث: ${o}. استمرارك في استخدام الموقع يعني موافقتك على هذه السياسة.</p>
 
 <h3>١. الملكية وحقوق النشر</h3>
 <p>جميع ما في هذا الموقع «عزوز × كلاود» — من فكرة، وتصميم، وواجهة، ومحرك المورف أنيميشن، والأكواد البرمجية، والهيكلة، والمحتوى، والصور، والأصوات المدمجة، وطريقة عرض الشروح — مملوك لصاحب الموقع وحده ومحفوظ بكامل الحقوق. والبرمجيات مصنَّف محمي بموجب <b>نظام حماية حقوق المؤلف</b> في المملكة العربية السعودية (الصادر بالمرسوم الملكي رقم م/٤١) ولائحته التنفيذية، ومدة حمايته تصل إلى خمسين سنة.</p>
@@ -23,14 +23,17 @@
 </ul>
 <p><b>وعند تكرار المخالفة يجوز مضاعفة الحد الأعلى لهذه العقوبات.</b> وتبقى لصاحب الموقع كامل حقوقه في المطالبة بالتعويض عن أي ضرر لحق به.</p>
 
-<h3>٤. حسابك وبياناتك</h3>
+<h3>٤. حسابك وبياناتك والكوكيز</h3>
 <p>يحفظ الموقع اسمك وبريدك الإلكتروني وعدد مرات دخولك فقط، لأغراض تشغيل الموقع. ومذكراتك وتقدّمك محفوظة في حسابك الخاص بك. لا تشارك بيانات دخولك مع أحد.</p>
+<p>يستخدم الموقع تخزيناً محلياً في متصفحك (مثل الكوكيز و<span dir="ltr">localStorage</span>) لحفظ تسجيل دخولك وإعداداتك وتقدّمك على جهازك. هذا التخزين ضروري لتشغيل الموقع فقط، ولا يُستخدم للتتبّع الإعلاني. استمرارك في استخدام الموقع يعني موافقتك عليه.</p>
 
-<h3>٥. إخلاء مسؤولية</h3>
+<h3>٥. الكوكيز والتخزين على جهازك</h3>
+<p>يستخدم الموقع «الكوكيز» ووسائل تخزين محلية في متصفحك (مثل Local Storage و IndexedDB) ليتذكّر تسجيل دخولك وتقدّمك وإعداداتك وثيمك، وليشتغل صوت الشرح بدون إعادة تنزيل. هذا التخزين ضروري لتشغيل الموقع، يبقى على جهازك، ولا نبيعه أو نشاركه مع أي جهة إعلانية. تقدر تحذفه أي وقت من إعدادات متصفحك، لكن قد يتوقف بعض ما يتذكّره الموقع.</p>
+<h3>٦. إخلاء مسؤولية</h3>
 <p>الموقع أداة للمساعدة في المذاكرة، ولا يضمن خلوّ الشروح من الخطأ. راجع دائماً مصدرك المعتمد وأستاذك قبل الاعتماد النهائي.</p>
 
-<p class="sm mut">© ${t} عزوز × كلاود — جميع الحقوق محفوظة.</p>`,l=`<h2>Copyright & Terms of Use</h2>
-<p class="sm mut">Last updated: ${t}. By continuing to use this site you agree to these terms.</p>
+<p class="sm mut">© ${o} عزوز × كلاود — جميع الحقوق محفوظة.</p>`,c=`<h2>Copyright & Terms of Use</h2>
+<p class="sm mut">Last updated: ${o}. By continuing to use this site you agree to these terms.</p>
 <h3>1. Ownership & copyright</h3>
 <p>Everything in this site "Azoz × Cloud" — the idea, design, interface, the morph-animation engine, the source code, the structure, the content, images and built-in voices — belongs solely to the site owner, with all rights reserved. The software is a work protected under the <b>Saudi Copyright Law</b> (Royal Decree No. M/41) and its implementing regulations, for a term of up to fifty years.</p>
 <h3>2. What is forbidden</h3>
@@ -52,6 +55,8 @@
 <p><b>On repeat offences the upper limit of these penalties may be doubled.</b> The owner retains every right to claim compensation for any damage suffered.</p>
 <h3>4. Your account & data</h3>
 <p>The site stores only your name, email and number of sign-ins, to operate the site. Your notes and progress are saved in your own account. Do not share your sign-in details with anyone.</p>
-<h3>5. Disclaimer</h3>
+<h3>5. Cookies & on-device storage</h3>
+<p>The site uses cookies and local storage in your browser (such as Local Storage and IndexedDB) to remember your sign-in, progress, settings and theme, and to run the explanation voice without re-downloading it. This storage is necessary to operate the site, stays on your device, and is never sold or shared with any advertiser. You can clear it anytime from your browser settings, but some of what the site remembers may stop working.</p>
+<h3>6. Disclaimer</h3>
 <p>The site is a study aid and does not guarantee that explanations are error-free. Always check your approved source and your teacher before relying on it.</p>
-<p class="sm mut">© ${t} Azoz × Cloud — All rights reserved.</p>`,p=e=>e.textContent=window.LG?.en?`© ${t} Azoz × Cloud — Copyright & Terms`:`© ${t} عزوز × كلاود — حقوق النشر وسياسة الاستخدام`;document.readyState!=="loading"?r():addEventListener("DOMContentLoaded",r)}
+<p class="sm mut">© ${o} Azoz × Cloud — All rights reserved.</p>`,d="1",p=e=>e.textContent=window.LG?.en?`© ${o} Azoz × Cloud — Copyright & Terms`:`© ${o} عزوز × كلاود — حقوق النشر وسياسة الاستخدام`;document.readyState!=="loading"?a():addEventListener("DOMContentLoaded",a)}
